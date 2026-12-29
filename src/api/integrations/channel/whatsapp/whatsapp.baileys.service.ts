@@ -1561,6 +1561,13 @@ export class BaileysStartupService extends ChannelStartupService {
       const readChatToUpdate: Record<string, true> = {}; // {remoteJid: true}
 
       for await (const { key, update } of args) {
+        // Receipt from another device of this same account: WhatsApp does not say which chat it
+        // belongs to. It is not a delivery to the contact, and without remoteJid the insert below
+        // throws and drops the rest of the batch.
+        if (!key.remoteJid) {
+          continue;
+        }
+
         if (settings?.groupsIgnore && key.remoteJid?.includes('@g.us')) {
           continue;
         }
